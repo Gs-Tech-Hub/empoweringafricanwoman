@@ -5,14 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { mainNavLinks } from "@/config/navigation";
-import type { RegionId } from "@/config/regions";
-import RegionSelector from "./RegionSelector";
 
-type MobileMenuProps = {
-  currentRegion?: RegionId;
-};
-
-export default function MobileMenu({ currentRegion }: MobileMenuProps) {
+export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -50,7 +44,6 @@ export default function MobileMenu({ currentRegion }: MobileMenuProps) {
             ))}
           </nav>
           <div className="mt-4 flex flex-col gap-3 border-t border-brand-border pt-4">
-            <RegionSelector currentRegion={currentRegion} />
             <Link href="/donate" className="button-primary text-center">
               Donate
             </Link>

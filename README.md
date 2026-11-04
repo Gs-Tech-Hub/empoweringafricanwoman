@@ -39,19 +39,41 @@ For Supabase media storage, configure `NEXT_PUBLIC_SUPABASE_URL`,
 Alternatively, configure `GOOGLE_SERVICE_ACCOUNT_EMAIL`,
 `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`, and `GOOGLE_DRIVE_FOLDER_ID`.
 
+### Donations
+
+Set `SITE_URL` to the canonical site origin used for payment callbacks. `AUTH_URL` is
+used as a fallback when `SITE_URL` is not set. Add provider credentials only to the
+server environment:
+
+- Flutterwave: `FLUTTERWAVE_SECRET_KEY` and `FLUTTERWAVE_WEBHOOK_SECRET`. Configure the
+  webhook URL as `https://<site-origin>/api/donations/flutterwave/webhook`.
+- PayPal: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, and
+  `PAYPAL_ENVIRONMENT` (`sandbox` by default, or `live`). Register
+  `https://<site-origin>/api/donations/paypal/webhook` in the PayPal app and use its
+  webhook ID.
+
+The checkout sends the region's configured currency to Flutterwave. PayPal checkout is
+offered for CAD and USD. Confirm your payment accounts support the currencies and
+settlement setup you enable. Donation records remain pending until provider verification
+confirms the exact transaction, amount, and currency. Monthly donations are not enabled;
+only one-time checkout is supported.
+
 Do not commit credentials, private donor data, or service-role keys.
 
 ## Content and publishing
 
 - Create and publish website content, programmes, locations, and stories through admin.
+- Regional content is selected by hostname for `empoweringafricanwomen.ca` (Canada) and
+  `empoweringafricanwomen.org` (Africa/Nigeria); other domains use the saved region or
+  Global by default. Keep hostname mappings in `config/regions.ts`.
 - Publish participant stories only after confirming consent for both the copy and selected
   media.
 - Use only approved, licensed imagery and verified impact information. Unverified metrics
   should be omitted or clearly identified as targets.
 - The database migration preserves existing records but unpublishes legacy boutique-era
   programme, location, and review rows. Review and approve records before republishing.
-- Online donations remain unavailable until the server-side checkout, provider
-  verification, and webhook flow are implemented and tested.
+- Run `pnpm exec prisma migrate deploy` after updating to install the donation record
+  migration before enabling provider credentials.
 
 ## Quality checks
 

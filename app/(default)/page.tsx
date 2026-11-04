@@ -1,11 +1,9 @@
-import { cookies } from "next/headers";
 import HomePage from "@/components/home/HomePage";
-import { parseRegionCookie, REGION_COOKIE } from "@/lib/region/cookies";
+import { getCurrentRegion } from "@/lib/region/get-current-region";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const cookieStore = await cookies();
-  const regionId = parseRegionCookie(cookieStore.get(REGION_COOKIE)?.value) ?? "global";
+  const regionId = await getCurrentRegion();
   return <HomePage regionId={regionId} />;
 }

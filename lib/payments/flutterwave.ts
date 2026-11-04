@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 type CreatePaymentLinkInput = {
   amount: number;
   currency: string;
@@ -17,8 +19,20 @@ type FlutterwavePaymentLinkResponse = {
   };
 };
 
+type FlutterwaveVerificationResponse = {
+  status: string;
+  message: string;
+  data?: {
+    id?: number;
+    tx_ref?: string;
+    amount?: number;
+    currency?: string;
+    status?: string;
+  };
+};
+
 export async function createFlutterwavePaymentLink(
-  input: CreatePaymentLinkInput
+  input: CreatePaymentLinkInput,
 ): Promise<string> {
   const secretKey = process.env.FLUTTERWAVE_SECRET_KEY;
   if (!secretKey) {
@@ -48,7 +62,6 @@ export async function createFlutterwavePaymentLink(
   });
 
   const payload = (await response.json()) as FlutterwavePaymentLinkResponse;
-
   if (!response.ok || payload.status !== "success" || !payload.data?.link) {
     throw new Error(payload.message || "Failed to create Flutterwave payment link");
   }
@@ -56,12 +69,35 @@ export async function createFlutterwavePaymentLink(
   return payload.data.link;
 }
 
+export async function verifyFlutterwaveTransaction(
+  transactionId: string,
+): Promise<NonNullable<FlutterwaveVerificationResponse["data"]>> {
+  const secretKey = process.env.FLUTTERWAVE_SECRET_KEY;
+  if (!secretKey) {
+    throw new Error("FLUTTERWAVE_SECRET_KEY is not configured");
+  }
+
+  const response = await fetch(
+    `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(transactionId)}/verify`,
+    { headers: { Authorization: `Bearer ${secretKey}` } },
+  );
+  const payload = (await response.json()) as FlutterwaveVerificationResponse;
+  if (!response.ok || payload.status !== "success" || !payload.data) {
+    throw new Error(payload.message || "Failed to verify Flutterwave transaction");
+  }
+
+  return payload.data;
+}
+
 export function verifyFlutterwaveWebhookSignature(
   signatureHeader: string | null,
-  secret: string | undefined
+  secret: string | undefined,
 ): boolean {
   if (!secret || !signatureHeader) {
     return false;
   }
-  return signatureHeader === secret;
+
+  const expected = Buffer.from(secret);
+  const received = Buffer.from(signatureHeader);
+  return received.length === expected.length && timingSafeEqual(received, expected);
 }

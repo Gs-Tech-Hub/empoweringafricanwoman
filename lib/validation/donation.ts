@@ -5,16 +5,17 @@ import { isRegionId } from "@/config/regions";
 const currencySchema = z.enum(["NGN", "CAD", "USD"]);
 
 export const donationRequestSchema = z.object({
-  amount: z.number().positive().max(10_000_000),
+  amount: z.number().positive().max(10_000_000).refine(
+    (value) => Number.isInteger(value * 100),
+    "Amount can have at most two decimal places",
+  ),
   currency: currencySchema,
-  frequency: z.enum(["one_time", "monthly"]),
-  region: z
-    .string()
-    .optional()
-    .refine((value) => !value || isRegionId(value), "Invalid region"),
+  frequency: z.literal("one_time"),
+  provider: z.enum(["flutterwave", "paypal"]),
+  region: z.string().refine(isRegionId, "Invalid region"),
   campaign: z.string().max(120).optional(),
-  donorEmail: z.string().email().optional(),
-  donorName: z.string().min(1).max(120).optional(),
+  donorEmail: z.string().email().max(254),
+  donorName: z.string().trim().min(1).max(120).optional(),
 });
 
 export type DonationRequest = z.infer<typeof donationRequestSchema>;

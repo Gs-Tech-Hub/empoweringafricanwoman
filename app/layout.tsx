@@ -23,6 +23,9 @@ export const metadata = {
     default: brand.name,
     template: `%s | ${brand.name}`,
   },
+  icons: {
+    icon: [{ url: "/images/logo.jpeg", type: "image/jpeg" }],
+  },
 };
 
 export default function RootLayout({

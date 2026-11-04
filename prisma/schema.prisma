@@ -164,3 +164,36 @@ model SiteContent {
   @@unique([page, region, section, field])
   @@index([page, region])
 }
+
+enum DonationProvider {
+  FLUTTERWAVE
+  PAYPAL
+}
+
+enum DonationStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model Donation {
+  id                    String           @id @default(cuid())
+  amount                Decimal          @db.Decimal(12, 2)
+  currency              String
+  provider              DonationProvider
+  providerReference     String?          @unique
+  providerTransactionId String?          @unique
+  checkoutUrl           String?
+  status                DonationStatus   @default(PENDING)
+  donorEmail            String
+  donorName             String?
+  frequency             String           @default("one_time")
+  region                String
+  completedAt           DateTime?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([donorEmail, createdAt])
+}

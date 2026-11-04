@@ -3,6 +3,8 @@
 type AmountSelectorProps = {
   presets: number[];
   currency: string;
+  minAmount: number;
+  maxAmount: number;
   selected: number | null;
   onSelect: (amount: number) => void;
   customAmount: string;
@@ -24,6 +26,8 @@ function formatAmount(amount: number, currency: string) {
 export default function AmountSelector({
   presets,
   currency,
+  minAmount,
+  maxAmount,
   selected,
   onSelect,
   customAmount,
@@ -58,8 +62,9 @@ export default function AmountSelector({
         <input
           id="custom-amount"
           type="number"
-          min={1}
-          step={1}
+          min={minAmount}
+          max={maxAmount}
+          step={currency === "NGN" ? 1 : 0.01}
           value={customAmount}
           onChange={(event) => onCustomChange(event.target.value)}
           className="form-input w-full"

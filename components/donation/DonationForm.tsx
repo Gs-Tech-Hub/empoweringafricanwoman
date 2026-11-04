@@ -2,31 +2,42 @@
 
 import { useState } from "react";
 import type { CurrencyCode, RegionId } from "@/config/regions";
+import type { PaymentMethod } from "@/lib/payments/config";
 import AmountSelector from "./AmountSelector";
-import FrequencySelector, { type DonationFrequency } from "./FrequencySelector";
 
 type DonationFormProps = {
   regionId: RegionId;
   currency: CurrencyCode;
   presets: number[];
+  availableProviders: PaymentMethod[];
   className?: string;
+};
+
+const amountLimits: Record<CurrencyCode, { min: number; max: number }> = {
+  NGN: { min: 500, max: 5_000_000 },
+  USD: { min: 5, max: 50_000 },
+  CAD: { min: 5, max: 50_000 },
+};
+
+const providerLabels: Record<PaymentMethod, string> = {
+  flutterwave: "Flutterwave",
+  paypal: "PayPal",
 };
 
 export default function DonationForm({
   regionId,
   currency,
   presets,
+  availableProviders,
   className = "",
 }: DonationFormProps) {
   const [selectedPreset, setSelectedPreset] = useState<number | null>(presets[1] ?? presets[0] ?? null);
   const [customAmount, setCustomAmount] = useState("");
-  const [frequency, setFrequency] = useState<DonationFrequency>("one_time");
+  const [provider, setProvider] = useState<PaymentMethod>(availableProviders[0] ?? "flutterwave");
   const [donorEmail, setDonorEmail] = useState("");
   const [donorName, setDonorName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const monthlyEnabled = process.env.NEXT_PUBLIC_ENABLE_MONTHLY_DONATIONS === "true";
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -49,7 +60,8 @@ export default function DonationForm({
         body: JSON.stringify({
           amount,
           currency,
-          frequency,
+          frequency: "one_time",
+          provider,
           region: regionId,
           donorEmail: donorEmail || undefined,
           donorName: donorName || undefined,
@@ -78,6 +90,8 @@ export default function DonationForm({
       <AmountSelector
         presets={presets}
         currency={currency}
+        minAmount={amountLimits[currency].min}
+        maxAmount={amountLimits[currency].max}
         selected={selectedPreset}
         onSelect={(amount) => {
           setSelectedPreset(amount);
@@ -90,11 +104,39 @@ export default function DonationForm({
         }}
       />
 
-      <FrequencySelector
-        value={frequency}
-        onChange={setFrequency}
-        monthlyEnabled={monthlyEnabled}
-      />
+      {availableProviders.length ? (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-brand-charcoal">
+            Payment method
+          </legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {availableProviders.map((method) => (
+              <label
+                key={method}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition ${
+                  provider === method
+                    ? "border-brand-secondary bg-brand-secondary/15 text-brand-charcoal"
+                    : "border-brand-border bg-white text-brand-muted hover:border-brand-secondary"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-provider"
+                  value={method}
+                  checked={provider === method}
+                  onChange={() => setProvider(method)}
+                  className="accent-brand-primary"
+                />
+                {providerLabels[method]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <p className="rounded-xl border border-brand-border bg-white p-4 text-sm text-brand-muted" role="status">
+          Secure online checkout is temporarily unavailable. Please check back soon.
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -132,11 +174,17 @@ export default function DonationForm({
         </p>
       ) : null}
 
-      <button type="submit" className="button-primary w-full" disabled={loading}>
+      <button
+        type="submit"
+        className="button-primary w-full"
+        disabled={loading || availableProviders.length === 0}
+      >
         {loading ? "Redirecting to secure checkout…" : "Continue to secure payment"}
       </button>
       <p className="text-xs text-brand-muted">
-        Payments are processed by Flutterwave. You will be redirected to a hosted checkout page.
+        {availableProviders.length
+          ? `Your one-time donation is processed by ${providerLabels[provider]} on its secure hosted checkout.`
+          : "Online payments are processed through secure hosted checkout."}
       </p>
     </form>
   );

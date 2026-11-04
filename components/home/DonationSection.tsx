@@ -1,13 +1,17 @@
+import Link from "next/link";
+
 type DonationSectionProps = {
   eyebrow: string;
   title: string;
   description: string;
+  regionId: string;
 };
 
 export function DonationSection({
   eyebrow,
   title,
   description,
+  regionId,
 }: DonationSectionProps) {
   if (!eyebrow && !title && !description) {
     return null;
@@ -25,14 +29,18 @@ export function DonationSection({
               <p className="leading-relaxed text-brand-muted">{description}</p>
             ) : null}
           </div>
-          <p
+          <div
             data-aos="fade-up"
             data-aos-delay="100"
-            className="rounded-xl border border-brand-border bg-white p-6 text-sm leading-relaxed text-brand-muted"
+            className="space-y-5 rounded-xl border border-brand-border bg-white p-6"
           >
-            Online donations are not available yet. Please check back after secure payment
-            processing is set up.
-          </p>
+            <p className="text-sm leading-relaxed text-brand-muted">
+              Make a one-time donation through our secure hosted checkout.
+            </p>
+            <Link href={`/donate?region=${regionId}`} className="button-primary inline-flex">
+              Donate now
+            </Link>
+          </div>
         </div>
       </div>
     </section>

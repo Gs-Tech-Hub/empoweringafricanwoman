@@ -69,6 +69,7 @@ export default async function HomePage({ regionId = "global" }: HomePageProps) {
         eyebrow={getContentValue(pageContent, "donation", "eyebrow")}
         title={getContentValue(pageContent, "donation", "title")}
         description={getContentValue(pageContent, "donation", "description")}
+        regionId={regionId}
       />
     </>
   );

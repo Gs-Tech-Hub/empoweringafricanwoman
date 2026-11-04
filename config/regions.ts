@@ -8,6 +8,7 @@ export type RegionConfig = {
   path: `/${RegionId}`;
   defaultCurrency: CurrencyCode;
   countryCodes: string[];
+  domains: string[];
 };
 
 export const REGIONS: Record<RegionId, RegionConfig> = {
@@ -17,6 +18,7 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
     path: "/africa",
     defaultCurrency: "NGN",
     countryCodes: ["NG", "GH", "KE", "ZA", "EG", "CI", "SN", "CM", "TZ", "UG"],
+    domains: ["empoweringafricanwomen.org", "www.empoweringafricanwomen.org"],
   },
   canada: {
     id: "canada",
@@ -24,6 +26,7 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
     path: "/canada",
     defaultCurrency: "CAD",
     countryCodes: ["CA"],
+    domains: ["empoweringafricanwomen.ca", "www.empoweringafricanwomen.ca"],
   },
   us: {
     id: "us",
@@ -31,6 +34,7 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
     path: "/us",
     defaultCurrency: "USD",
     countryCodes: ["US"],
+    domains: [],
   },
   global: {
     id: "global",
@@ -38,6 +42,7 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
     path: "/global",
     defaultCurrency: "USD",
     countryCodes: [],
+    domains: [],
   },
 };
 
@@ -59,6 +64,15 @@ export function regionFromCountry(countryCode: string | null | undefined): Regio
     }
   }
   return "global";
+}
+
+export function regionFromHostname(hostname: string | null | undefined): RegionId | null {
+  const normalizedHostname = hostname?.toLowerCase().replace(/\.$/, "");
+  if (!normalizedHostname) return null;
+
+  return (
+    regionList.find((region) => region.domains.includes(normalizedHostname))?.id ?? null
+  );
 }
 
 export function getRegionConfig(id: RegionId): RegionConfig {
